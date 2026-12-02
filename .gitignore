@@ -1,5 +1,5 @@
 data/
-!data/.gitkeep
+outputs/
 
 # Python
 __pycache__/
@@ -7,6 +7,7 @@ __pycache__/
 *$py.class
 *.so
 .env
+.venv/
 venv/
 env/
 .ipynb_checkpoints/

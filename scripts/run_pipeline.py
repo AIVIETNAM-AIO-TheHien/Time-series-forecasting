@@ -1,3 +1,6 @@
+import argparse
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 import json
@@ -10,16 +13,22 @@ import warnings
 warnings.filterwarnings('ignore')
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Forecast daily Revenue and COGS.")
+    parser.add_argument(
+        "--best-params", type=Path, default=Path("configs/best_lgb_params.json"),
+        help="LightGBM parameter JSON (default: %(default)s)",
+    )
+    args = parser.parse_args()
     print("--- PIPELINE DATATHON 2026 (RIDGE + LGB BLEND, NO PROPHET) ---")
     
     # 0. Load best params nếu có
     try:
-        with open('best_lgb_params.json', 'r') as f:
+        with args.best_params.open(encoding="utf-8") as f:
             best_lgb_params = json.load(f)
-        print("Loaded best LGB params from file.")
+        print(f"Loaded LightGBM parameters from {args.best_params}.")
     except FileNotFoundError:
         best_lgb_params = None
-        print("No best_lgb_params.json found, using default params.")
+        print(f"No parameters found at {args.best_params}, using defaults.")
     
     # 1. Load và feature engineering
     print("1. Đang tạo đặc trưng Calendar-only...")
@@ -104,6 +113,7 @@ if __name__ == "__main__":
         'Revenue': final_rev,
         'COGS': final_cog
     })
-    out_path = 'submission.csv'
+    out_path = Path("outputs/submission.csv")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     submission.to_csv(out_path, index=False)
     print(f"\n[THÀNH CÔNG] File đã lưu tại: {out_path}")

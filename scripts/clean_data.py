@@ -5,8 +5,8 @@ import sys
 import warnings
 warnings.filterwarnings('ignore')
 
-DATA_DIR = r'd:\Datathon\datathon-2026-round-1'
-OUT_DIR  = r'd:\Datathon\tableau_data_clean'
+DATA_DIR = 'data/raw'
+OUT_DIR = 'data/processed/bi'
 os.makedirs(OUT_DIR, exist_ok=True)
 
 def load(name, **kw):

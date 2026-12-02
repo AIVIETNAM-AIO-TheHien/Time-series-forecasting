@@ -2,17 +2,11 @@
 make_task3_figures.py
 Model-aligned figure generator for Datathon 2026 Task 3.
 
-This script is aligned with the current model flow:
-    1) python run_tuning.py      -> writes best_lgb_params.json
-    2) python run_pipeline.py    -> writes submission.csv
-    3) python make_task3_figures.py --raw-dir data/raw --submission submission.csv
+Run from the repository root after creating outputs/submission.csv:
+    python -m scripts.make_task3_figures
 
-Default output:
-    reports/                 # exactly 16 PNG figures
-    reports/figure_captions.md
-    reports/validation_metrics.csv
-    reports/figure_manifest.csv
-    reports/feature_importance.csv
+The default output directory is outputs/task3/. See reports/task3/README.md
+for the full output list and instructions for a tuned run.
 
 Important alignment choices:
     - Uses src.data_prep.build_features() exactly like run_tuning.py and run_pipeline.py.
@@ -26,12 +20,9 @@ Important alignment choices:
           raw       = 0.20 * Ridge + 0.80 * LGB blend
           final     = Revenue * 1.26, COGS * 1.32
 
-Run:
-    python make_task3_figures.py --raw-dir data/raw --submission submission.csv --out-dir reports
-
 Optional quick mode, keeps 16 output files but creates notice placeholders for expensive
 model-based figures:
-    python make_task3_figures.py --raw-dir data/raw --submission submission.csv --out-dir reports --skip-model-figures
+    python -m scripts.make_task3_figures --skip-model-figures
 """
 
 from __future__ import annotations
@@ -39,8 +30,6 @@ from __future__ import annotations
 import matplotlib.dates as mdates
 import argparse
 import json
-import shutil
-import sys
 import traceback
 import warnings
 from pathlib import Path
@@ -52,25 +41,8 @@ import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-try:
-    from src.data_prep import build_features
-except Exception as exc:  # pragma: no cover
-    raise ImportError(
-        "Cannot import src.data_prep.build_features. Put this file in the repo root, "
-        "next to run_pipeline.py and the src/ folder."
-    ) from exc
-
-try:
-    from src.cv_validation import time_series_split
-except Exception as exc:  # pragma: no cover
-    raise ImportError(
-        "Cannot import src.cv_validation.time_series_split. This figure file is intended "
-        "to match your current Task 3 repo structure."
-    ) from exc
+from src.data_prep import build_features
+from src.cv_validation import time_series_split
 
 try:
     from src.train_model import (
@@ -132,9 +104,21 @@ EXPECTED_FIGURES = [
 # Utilities
 # ==============================
 def ensure_clean_out(out_dir: Path, clean: bool = False) -> None:
-    if clean and out_dir.exists():
-        shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    if clean:
+        generated_files = [
+            *EXPECTED_FIGURES,
+            "figure_captions.md",
+            "figure_manifest.csv",
+            "feature_importance.csv",
+            "validation_metrics.csv",
+            "validation_predictions_revenue.csv",
+            "validation_predictions_cogs.csv",
+        ]
+        for name in generated_files:
+            path = out_dir / name
+            if path.is_symlink() or path.is_file():
+                path.unlink()
 
 
 def save_fig(path: Path) -> None:
@@ -809,7 +793,7 @@ def fig_15_submission_monthly_forecast(sub: Optional[pd.DataFrame], out_dir: Pat
         save_notice_figure(
             out_dir / EXPECTED_FIGURES[14],
             "Submission forecast unavailable",
-            "Run python run_pipeline.py first to create submission.csv, then run this figure script again.",
+            "Run python -m scripts.run_pipeline first to create outputs/submission.csv.",
         )
         return
     monthly = sub.set_index("Date")[["Revenue", "COGS"]].resample("MS").sum()
@@ -996,11 +980,11 @@ def create_model_placeholders(out_dir: Path, reason: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate exactly 16 model-aligned Task 3 report figures.")
     parser.add_argument("--raw-dir", default="data/raw", help="Folder containing sales.csv")
-    parser.add_argument("--submission", default="submission.csv", help="Path to submission.csv produced by run_pipeline.py")
-    parser.add_argument("--out-dir", default="reports", help="Output folder; default is reports")
-    parser.add_argument("--best-params", default="best_lgb_params.json", help="Path to best_lgb_params.json from run_tuning.py")
+    parser.add_argument("--submission", default="outputs/submission.csv", help="Submission CSV (default: %(default)s)")
+    parser.add_argument("--out-dir", default="outputs/task3", help="Output folder (default: %(default)s)")
+    parser.add_argument("--best-params", default="configs/best_lgb_params.json", help="LightGBM parameter JSON (default: %(default)s)")
     parser.add_argument("--skip-model-figures", action="store_true", help="Skip expensive model-based training figures but still create 16 files via notice placeholders")
-    parser.add_argument("--clean", action="store_true", help="Delete the output folder before regenerating figures")
+    parser.add_argument("--clean", action="store_true", help="Remove known generated files before regenerating figures")
     args = parser.parse_args()
 
     raw_dir = Path(args.raw_dir)

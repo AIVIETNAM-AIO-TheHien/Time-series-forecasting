@@ -1,9 +1,9 @@
-# run_tuning.py
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 import json
 from src.data_prep import build_features
-from src.train_model import train_lgb_with_weight
 from src.tune_hyperparams import tune_lgb
 
 if __name__ == "__main__":
@@ -24,6 +24,8 @@ if __name__ == "__main__":
     best_params = tune_lgb(X, y_rev, w, dates, n_trials=30)
     
     # Lưu lại best_params
-    with open('best_lgb_params.json', 'w') as f:
+    out_path = Path("outputs/best_lgb_params.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
         json.dump(best_params, f, indent=4)
-    print("Saved best params to best_lgb_params.json")
+    print(f"Saved best params to {out_path}")

@@ -64,6 +64,10 @@ Pipeline tạo đặc trưng từ lịch, gồm chu kỳ theo tuần và theo m�
 
 Bảng validation ghi chỉ số của hai chỉ tiêu trên Fold A, B và C. Optuna dùng Revenue trên Fold A để chọn tham số cho LightGBM. Khi đọc điểm Fold A, cần tính đến việc fold này đã tham gia tuning. [Bảng chỉ số theo fold](reports/task3/validation_metrics.csv)
 
+## Demo ứng dụng
+
+![Demo app](CER.png)
+
 ## Cấu trúc repo
 
 | Vị trí | Nội dung |

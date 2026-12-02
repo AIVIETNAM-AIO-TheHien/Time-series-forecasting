@@ -1,6 +1,19 @@
 # Gridbreaker Datathon 2026 · Dự báo Revenue và COGS
 
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![LightGBM](https://img.shields.io/badge/LightGBM-238636)](src/train_model.py)
+[![Optuna](https://img.shields.io/badge/Optuna-B45309)](scripts/run_tuning.py)
+[![Datathon 2026 Top 50](https://img.shields.io/badge/Datathon%202026-Top%2050-8250DF)](#certificate)
+
 Task 3 dự báo doanh thu (`Revenue`) và giá vốn (`COGS`) theo ngày từ dữ liệu bán hàng của cuộc thi.
+
+## Certificate
+
+![Chứng nhận Top 50 Gridbreaker Datathon 2026 của đội Eternal Scholar](CER.png)
+
+*Chứng nhận Top 50 Gridbreaker Datathon 2026 của đội Eternal Scholar.*
+
+## Kết quả dự báo
 
 [Xem submission](submissions/submission.csv) · [Xem kết quả validation](reports/task3/validation_metrics.csv) · [Chạy nhanh](#chạy-nhanh)
 
@@ -11,8 +24,8 @@ Task 3 dự báo doanh thu (`Revenue`) và giá vốn (`COGS`) theo ngày từ d
 ## Chạy nhanh
 
 ```bash
-git clone https://github.com/AIVIETNAM-AIO-TheHien/DataThon.git
-cd DataThon
+git clone https://github.com/AIVIETNAM-AIO-TheHien/Time-series-forecasting.git
+cd Time-series-forecasting
 ```
 
 **Windows PowerShell**
@@ -63,10 +76,6 @@ Kết quả tạo hình nằm trong `outputs/task3/`. Chế độ chạy nhanh v
 Pipeline tạo đặc trưng từ lịch, gồm chu kỳ theo tuần và theo mùa, ngày lễ, Tết và các đợt khuyến mãi. Với mỗi chỉ tiêu, pipeline phối hợp LightGBM cơ sở với các mô hình chuyên biệt theo quý, sau đó blend với Ridge và hiệu chỉnh dự báo.
 
 Bảng validation ghi chỉ số của hai chỉ tiêu trên Fold A, B và C. Optuna dùng Revenue trên Fold A để chọn tham số cho LightGBM. Khi đọc điểm Fold A, cần tính đến việc fold này đã tham gia tuning. [Bảng chỉ số theo fold](reports/task3/validation_metrics.csv)
-
-## Demo ứng dụng
-
-![Demo app](CER.png)
 
 ## Cấu trúc repo
 
